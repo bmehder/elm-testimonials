@@ -1,0 +1,78 @@
+.testimonials {
+	.content {
+		display: grid;
+		grid-template-columns: auto 1fr auto;
+		align-items: center;
+		gap: 3rem;
+	}
+
+	@media (width < 48rem) {
+		.content {
+			grid-template-columns: repeat(2, auto);
+			grid-template-rows: auto auto;
+			grid-template-areas:
+				"card card"
+				"prev next";
+			justify-content: center;
+			column-gap: 1.5rem;
+			row-gap: 1.25rem;
+		}
+
+		.content > .testimonial {
+			grid-area: card;
+		}
+
+		.content > button[aria-label="Previous testimonial"] {
+			grid-area: prev;
+			justify-self: end;
+		}
+
+		.content > button[aria-label="Next testimonial"] {
+			grid-area: next;
+			justify-self: start;
+		}
+	}
+
+	button {
+		inline-size: 3rem;
+		block-size: 3rem;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding: 0;
+		border-radius: 50%;
+	}
+
+	.testimonial {
+		margin-inline: auto;
+		margin-bottom: 1rem;
+		padding: 3rem;
+		border-radius: 1.25rem;
+	}
+
+	blockquote {
+		padding-inline-start: 1.5rem;
+		position: relative;
+		font-size: 1.5rem;
+		font-weight: 500;
+		font-style: italic;
+	}
+
+	blockquote::before {
+		content: "\201C";
+		position: absolute;
+		inset-inline-start: -0.75rem;
+		top: -0.5rem;
+		font-size: 3rem;
+		line-height: 1;
+		font-weight: 700;
+		pointer-events: none;
+	}
+
+	.citation {
+    margin-block-start: 1.5rem;
+		padding-inline-start: 1.5rem;
+    font-size: 1rem;
+	}
+}
+

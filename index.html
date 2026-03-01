@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Testimonials</title>
+  <link rel="stylesheet" href="skins.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <main>
+    <section>
+      <div class="outer theme-mfs">
+        <div class="inner">
+          <div id="app"></div>
+          <script src="./testimonials.js"></script>
+          <script type="module">
+            import testimonials from "./testimonials-data.js";
+
+            Elm.Main.init({
+              node: document.getElementById("app"),
+              flags: testimonials
+            })
+          </script>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+
+</html>

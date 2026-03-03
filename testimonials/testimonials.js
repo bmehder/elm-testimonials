@@ -5167,6 +5167,12 @@ var $elm$core$Task$perform = F2(
 				A2($elm$core$Task$map, toMessage, task)));
 	});
 var $elm$browser$Browser$element = _Browser_element;
+var $author$project$Main$Failed = function (a) {
+	return {$: 'Failed', a: a};
+};
+var $author$project$Main$Loaded = function (a) {
+	return {$: 'Loaded', a: a};
+};
 var $elm$json$Json$Decode$decodeValue = _Json_run;
 var $elm$core$Platform$Cmd$batch = _Platform_batch;
 var $elm$core$Platform$Cmd$none = $elm$core$Platform$Cmd$batch(_List_Nil);
@@ -5180,19 +5186,28 @@ var $elm$json$Json$Decode$string = _Json_decodeString;
 var $author$project$Main$testimonialDecoder = A3(
 	$elm$json$Json$Decode$map2,
 	$author$project$Main$Testimonial,
-	A2($elm$json$Json$Decode$field, 'testimonial', $elm$json$Json$Decode$string),
-	A2($elm$json$Json$Decode$field, 'citation', $elm$json$Json$Decode$string));
+	A2($elm$json$Json$Decode$field, 'body', $elm$json$Json$Decode$string),
+	A2($elm$json$Json$Decode$field, 'email', $elm$json$Json$Decode$string));
 var $author$project$Main$testimonialsDecoder = $elm$json$Json$Decode$list($author$project$Main$testimonialDecoder);
 var $author$project$Main$init = function (flags) {
 	var _v0 = A2($elm$json$Json$Decode$decodeValue, $author$project$Main$testimonialsDecoder, flags);
 	if (_v0.$ === 'Ok') {
 		var testimonials = _v0.a;
-		return _Utils_Tuple2(
-			{index: 0, testimonials: testimonials},
-			$elm$core$Platform$Cmd$none);
+		if (!testimonials.b) {
+			return _Utils_Tuple2(
+				$author$project$Main$Failed('No testimonials were provided.'),
+				$elm$core$Platform$Cmd$none);
+		} else {
+			return _Utils_Tuple2(
+				$author$project$Main$Loaded(
+					{index: 0, testimonials: testimonials}),
+				$elm$core$Platform$Cmd$none);
+		}
 	} else {
+		var error = _v0.a;
 		return _Utils_Tuple2(
-			{index: 0, testimonials: _List_Nil},
+			$author$project$Main$Failed(
+				$elm$json$Json$Decode$errorToString(error)),
 			$elm$core$Platform$Cmd$none);
 	}
 };
@@ -5200,32 +5215,39 @@ var $elm$core$Platform$Sub$batch = _Platform_batch;
 var $elm$core$Platform$Sub$none = $elm$core$Platform$Sub$batch(_List_Nil);
 var $elm$core$Basics$modBy = _Basics_modBy;
 var $author$project$Main$nextIndex = F2(
-	function (total, index) {
-		return A2($elm$core$Basics$modBy, total, index + 1);
+	function (length, index) {
+		return A2($elm$core$Basics$modBy, length, index + 1);
 	});
 var $author$project$Main$prevIndex = F2(
-	function (total, index) {
-		return A2($elm$core$Basics$modBy, total, (index - 1) + total);
+	function (length, index) {
+		return A2($elm$core$Basics$modBy, length, (index - 1) + length);
 	});
 var $author$project$Main$update = F2(
 	function (msg, model) {
-		var total = $elm$core$List$length(model.testimonials);
-		if (msg.$ === 'Next') {
-			return _Utils_Tuple2(
-				_Utils_update(
-					model,
-					{
-						index: A2($author$project$Main$nextIndex, total, model.index)
-					}),
-				$elm$core$Platform$Cmd$none);
+		if (model.$ === 'Loaded') {
+			var state = model.a;
+			var listLength = $elm$core$List$length(state.testimonials);
+			if (msg.$ === 'Next') {
+				return _Utils_Tuple2(
+					$author$project$Main$Loaded(
+						_Utils_update(
+							state,
+							{
+								index: A2($author$project$Main$nextIndex, listLength, state.index)
+							})),
+					$elm$core$Platform$Cmd$none);
+			} else {
+				return _Utils_Tuple2(
+					$author$project$Main$Loaded(
+						_Utils_update(
+							state,
+							{
+								index: A2($author$project$Main$prevIndex, listLength, state.index)
+							})),
+					$elm$core$Platform$Cmd$none);
+			}
 		} else {
-			return _Utils_Tuple2(
-				_Utils_update(
-					model,
-					{
-						index: A2($author$project$Main$prevIndex, total, model.index)
-					}),
-				$elm$core$Platform$Cmd$none);
+			return _Utils_Tuple2(model, $elm$core$Platform$Cmd$none);
 		}
 	});
 var $elm$json$Json$Decode$value = _Json_decodeValue;
@@ -5279,15 +5301,78 @@ var $elm$core$List$head = function (list) {
 		return $elm$core$Maybe$Nothing;
 	}
 };
-var $author$project$Main$getCurrent = function (model) {
-	var _v0 = $elm$core$List$head(
-		A2($elm$core$List$drop, model.index, model.testimonials));
-	if (_v0.$ === 'Just') {
-		var testimonial = _v0.a;
+var $author$project$Main$getCurrent = function (_v0) {
+	var index = _v0.index;
+	var testimonials = _v0.testimonials;
+	var _v1 = $elm$core$List$head(
+		A2($elm$core$List$drop, index, testimonials));
+	if (_v1.$ === 'Just') {
+		var testimonial = _v1.a;
 		return testimonial;
 	} else {
 		return {citation: '', testimonial: ''};
 	}
+};
+var $elm$html$Html$blockquote = _VirtualDom_node('blockquote');
+var $elm$virtual_dom$VirtualDom$text = _VirtualDom_text;
+var $elm$html$Html$text = $elm$virtual_dom$VirtualDom$text;
+var $author$project$Main$viewCard = function (testimonial) {
+	return A2(
+		$elm$html$Html$div,
+		_List_fromArray(
+			[
+				$elm$html$Html$Attributes$class('card'),
+				A2($elm$html$Html$Attributes$attribute, 'aria-live', 'polite')
+			]),
+		_List_fromArray(
+			[
+				A2(
+				$elm$html$Html$blockquote,
+				_List_Nil,
+				_List_fromArray(
+					[
+						$elm$html$Html$text(testimonial.testimonial)
+					])),
+				A2(
+				$elm$html$Html$div,
+				_List_fromArray(
+					[
+						$elm$html$Html$Attributes$class('citation')
+					]),
+				_List_fromArray(
+					[
+						$elm$html$Html$text('– ' + testimonial.citation)
+					]))
+			]));
+};
+var $author$project$Main$viewError = function (errorMsg) {
+	return A2(
+		$elm$html$Html$div,
+		_List_fromArray(
+			[
+				$elm$html$Html$Attributes$class('card'),
+				A2($elm$html$Html$Attributes$attribute, 'aria-live', 'polite')
+			]),
+		_List_fromArray(
+			[
+				A2(
+				$elm$html$Html$div,
+				_List_fromArray(
+					[
+						$elm$html$Html$Attributes$class('error')
+					]),
+				_List_fromArray(
+					[
+						$elm$html$Html$text('Something went wrong loading testimonials.')
+					])),
+				A2(
+				$elm$html$Html$div,
+				_List_Nil,
+				_List_fromArray(
+					[
+						$elm$html$Html$text(errorMsg)
+					]))
+			]));
 };
 var $elm$html$Html$button = _VirtualDom_node('button');
 var $elm$svg$Svg$Attributes$d = _VirtualDom_attribute('d');
@@ -5318,7 +5403,7 @@ var $elm$svg$Svg$svg = $elm$svg$Svg$trustedNode('svg');
 var $elm$html$Html$Attributes$type_ = $elm$html$Html$Attributes$stringProperty('type');
 var $elm$svg$Svg$Attributes$viewBox = _VirtualDom_attribute('viewBox');
 var $elm$svg$Svg$Attributes$width = _VirtualDom_attribute('width');
-var $author$project$Main$navButton = function (msg) {
+var $author$project$Main$viewNavButton = function (msg) {
 	var _v0 = function () {
 		if (msg.$ === 'Next') {
 			return _Utils_Tuple2('M9 6l6 6-6 6', 'Next testimonial');
@@ -5332,10 +5417,10 @@ var $author$project$Main$navButton = function (msg) {
 		$elm$html$Html$button,
 		_List_fromArray(
 			[
-				$elm$html$Html$Events$onClick(msg),
 				$elm$html$Html$Attributes$class('nav-button'),
 				$elm$html$Html$Attributes$type_('button'),
-				A2($elm$html$Html$Attributes$attribute, 'aria-label', label)
+				A2($elm$html$Html$Attributes$attribute, 'aria-label', label),
+				$elm$html$Html$Events$onClick(msg)
 			]),
 		_List_fromArray(
 			[
@@ -5364,42 +5449,17 @@ var $author$project$Main$navButton = function (msg) {
 					]))
 			]));
 };
-var $elm$html$Html$blockquote = _VirtualDom_node('blockquote');
-var $elm$virtual_dom$VirtualDom$text = _VirtualDom_text;
-var $elm$html$Html$text = $elm$virtual_dom$VirtualDom$text;
-var $author$project$Main$testimonialView = function (testimonial) {
-	return A2(
-		$elm$html$Html$div,
-		_List_fromArray(
-			[
-				$elm$html$Html$Attributes$class('testimonial flow'),
-				A2($elm$html$Html$Attributes$attribute, 'aria-live', 'polite')
-			]),
-		_List_fromArray(
-			[
-				A2(
-				$elm$html$Html$blockquote,
-				_List_fromArray(
-					[
-						$elm$html$Html$Attributes$class('pretty text-align-center')
-					]),
-				_List_fromArray(
-					[
-						$elm$html$Html$text(testimonial.testimonial)
-					])),
-				A2(
-				$elm$html$Html$div,
-				_List_fromArray(
-					[
-						$elm$html$Html$Attributes$class('citation')
-					]),
-				_List_fromArray(
-					[
-						$elm$html$Html$text('– ' + testimonial.citation)
-					]))
-			]));
-};
-var $author$project$Main$view = function (testimonial) {
+var $author$project$Main$view = function (model) {
+	var content = function () {
+		if (model.$ === 'Failed') {
+			var err = model.a;
+			return $author$project$Main$viewError(err);
+		} else {
+			var state = model.a;
+			return $author$project$Main$viewCard(
+				$author$project$Main$getCurrent(state));
+		}
+	}();
 	return A2(
 		$elm$html$Html$div,
 		_List_fromArray(
@@ -5415,14 +5475,13 @@ var $author$project$Main$view = function (testimonial) {
 				$elm$html$Html$div,
 				_List_fromArray(
 					[
-						$elm$html$Html$Attributes$class('content text-align-center')
+						$elm$html$Html$Attributes$class('layout')
 					]),
 				_List_fromArray(
 					[
-						$author$project$Main$navButton($author$project$Main$Prev),
-						$author$project$Main$testimonialView(
-						$author$project$Main$getCurrent(testimonial)),
-						$author$project$Main$navButton($author$project$Main$Next)
+						$author$project$Main$viewNavButton($author$project$Main$Prev),
+						content,
+						$author$project$Main$viewNavButton($author$project$Main$Next)
 					]))
 			]));
 };

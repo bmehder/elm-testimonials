@@ -19,17 +19,36 @@ type alias Testimonial =
     }
 
 
-type alias Model =
-    { testimonials : List Testimonial
-    , index : Int
-    }
+type alias SelectedIndex =
+    Int
+
+
+type alias ListLength =
+    Int
+
+
+type alias ErrorMsg =
+    String
+
+
+type Model
+    = Loaded
+        { testimonials : List Testimonial
+        , index : SelectedIndex
+        }
+    | Failed ErrorMsg
+
+
+type Msg
+    = Prev
+    | Next
 
 
 testimonialDecoder : Decode.Decoder Testimonial
 testimonialDecoder =
     Decode.map2 Testimonial
-        (Decode.field "testimonial" Decode.string)
-        (Decode.field "citation" Decode.string)
+        (Decode.field "body" Decode.string)
+        (Decode.field "email" Decode.string)
 
 
 testimonialsDecoder : Decode.Decoder (List Testimonial)
@@ -45,16 +64,22 @@ init : Decode.Value -> ( Model, Cmd Msg )
 init flags =
     case Decode.decodeValue testimonialsDecoder flags of
         Ok testimonials ->
-            ( { testimonials = testimonials
-              , index = 0
-              }
-            , Cmd.none
-            )
+            case testimonials of
+                [] ->
+                    ( Failed "No testimonials were provided."
+                    , Cmd.none
+                    )
 
-        Err _ ->
-            ( { testimonials = []
-              , index = 0
-              }
+                _ ->
+                    ( Loaded
+                        { testimonials = testimonials
+                        , index = 0
+                        }
+                    , Cmd.none
+                    )
+
+        Err error ->
+            ( Failed (Decode.errorToString error)
             , Cmd.none
             )
 
@@ -63,37 +88,44 @@ init flags =
 -- UPDATE
 
 
-type Msg
-    = Prev
-    | Next
-
-
 update : Msg -> Model -> ( Model, Cmd Msg )
 update msg model =
-    let
-        total =
-            List.length model.testimonials
-    in
-    case msg of
-        Next ->
-            ( { model | index = nextIndex total model.index }
-            , Cmd.none
-            )
+    case model of
+        Loaded state ->
+            let
+                listLength : ListLength
+                listLength =
+                    List.length state.testimonials
+            in
+            case msg of
+                Next ->
+                    ( Loaded
+                        { state
+                            | index = nextIndex listLength state.index
+                        }
+                    , Cmd.none
+                    )
 
-        Prev ->
-            ( { model | index = prevIndex total model.index }
-            , Cmd.none
-            )
+                Prev ->
+                    ( Loaded
+                        { state
+                            | index = prevIndex listLength state.index
+                        }
+                    , Cmd.none
+                    )
+
+        _ ->
+            ( model, Cmd.none )
 
 
-nextIndex : Int -> Int -> Int
-nextIndex total index =
-    modBy total (index + 1)
+nextIndex : ListLength -> SelectedIndex -> SelectedIndex
+nextIndex length index =
+    modBy length (index + 1)
 
 
-prevIndex : Int -> Int -> Int
-prevIndex total index =
-    modBy total (index - 1 + total)
+prevIndex : ListLength -> SelectedIndex -> SelectedIndex
+prevIndex length index =
+    modBy length (index - 1 + length)
 
 
 
@@ -101,23 +133,45 @@ prevIndex total index =
 
 
 view : Model -> Html Msg
-view testimonial =
+view model =
+    let
+        content =
+            case model of
+                Failed err ->
+                    viewError err
+
+                Loaded state ->
+                    getCurrent state |> viewCard
+    in
     div
         [ class "testimonials"
         , attribute "role" "region"
         , attribute "aria-roledescription" "carousel"
         , attribute "aria-label" "Testimonials"
         ]
-        [ div [ class "content text-align-center" ]
-            [ navButton Prev
-            , testimonialView <| getCurrent testimonial
-            , navButton Next
+        [ div [ class "layout" ]
+            [ viewNavButton Prev
+            , content
+            , viewNavButton Next
             ]
         ]
 
 
-navButton : Msg -> Html Msg
-navButton msg =
+viewError : ErrorMsg -> Html Msg
+viewError errorMsg =
+    div
+        [ class "card"
+        , attribute "aria-live" "polite"
+        ]
+        [ div [ class "error" ]
+            [ text "Something went wrong loading testimonials." ]
+        , div []
+            [ text errorMsg ]
+        ]
+
+
+viewNavButton : Msg -> Html Msg
+viewNavButton msg =
     let
         ( arrowPath, label ) =
             case msg of
@@ -128,10 +182,10 @@ navButton msg =
                     ( "M15 18l-6-6 6-6", "Previous testimonial" )
     in
     button
-        [ onClick msg
-        , class "nav-button"
+        [ class "nav-button"
         , type_ "button"
         , attribute "aria-label" label
+        , onClick msg
         ]
         [ svg
             [ viewBox "0 0 24 24"
@@ -147,22 +201,26 @@ navButton msg =
         ]
 
 
-testimonialView : Testimonial -> Html Msg
-testimonialView testimonial =
+viewCard : Testimonial -> Html Msg
+viewCard testimonial =
     div
-        [ class "testimonial flow"
+        [ class "card"
         , attribute "aria-live" "polite"
         ]
-        [ blockquote [ class "pretty text-align-center" ]
+        [ blockquote []
             [ text testimonial.testimonial ]
         , div [ class "citation" ]
             [ text ("– " ++ testimonial.citation) ]
         ]
 
 
-getCurrent : Model -> Testimonial
-getCurrent model =
-    case List.drop model.index model.testimonials |> List.head of
+getCurrent :
+    { testimonials : List Testimonial
+    , index : SelectedIndex
+    }
+    -> Testimonial
+getCurrent { index, testimonials } =
+    case List.drop index testimonials |> List.head of
         Just testimonial ->
             testimonial
 

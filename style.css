@@ -1,78 +1,161 @@
-.testimonials {
-	.content {
-		display: grid;
-		grid-template-columns: auto 1fr auto;
-		align-items: center;
-		gap: 3rem;
-	}
+:root {
+	color-scheme: light dark;
 
-	@media (width < 48rem) {
-		.content {
-			grid-template-columns: repeat(2, auto);
-			grid-template-rows: auto auto;
-			grid-template-areas:
-				"card card"
-				"prev next";
-			justify-content: center;
-			column-gap: 1.5rem;
-			row-gap: 1.25rem;
-		}
+	--size: 1rem;
+	--size-1-5: calc(var(--size) * 1.5);
+	--size-2: calc(var(--size) * 2);
+	--size-3: calc(var(--size) * 3);
+	--size-4: calc(var(--size) * 4);
 
-		.content > .testimonial {
-			grid-area: card;
-		}
+	--lg: 72.5rem;
 
-		.content > button[aria-label="Previous testimonial"] {
-			grid-area: prev;
-			justify-self: end;
-		}
+	--gray-200: #212121;
+	--gray-400: #444;
+	--gray-600: #9c9c9c;
 
-		.content > button[aria-label="Next testimonial"] {
-			grid-area: next;
-			justify-self: start;
-		}
-	}
+	--violet-200: #48407f;
+	--violet-400: #786cc7;
 
-	button {
-		inline-size: 3rem;
-		block-size: 3rem;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		padding: 0;
-		border-radius: 50%;
-	}
+	--peach-400: #c65d48;
+	--peach-100: #fef1ed;
 
-	.testimonial {
-		margin-inline: auto;
-		margin-bottom: 1rem;
-		padding: 3rem;
-		border-radius: 1.25rem;
-	}
+  --red-400: #ee5e5e;
 
-	blockquote {
-		padding-inline-start: 1.5rem;
-		position: relative;
-		font-size: 1.5rem;
-		font-weight: 500;
-		font-style: italic;
-	}
+	--card-bg: linear-gradient(0deg, #fefeff 7.63%, #eef0ff 100%);
+	--button-bg: linear-gradient(180deg, #fff 0%, #ffdbd4 100%);
+	--button-bg-hover: linear-gradient(180deg, #fff 0%, hsl(10, 100%, 88%) 100%);
 
-	blockquote::before {
-		content: "\201C";
-		position: absolute;
-		inset-inline-start: -0.75rem;
-		top: -0.5rem;
-		font-size: 3rem;
-		line-height: 1;
-		font-weight: 700;
-		pointer-events: none;
-	}
-
-	.citation {
-    margin-block-start: 1.5rem;
-		padding-inline-start: 1.5rem;
-    font-size: 1rem;
-	}
+	--box-shadow-soft: 0px 4px 8px rgba(120, 108, 199, 0.07);
 }
 
+* {
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0;
+}
+
+body {
+	background-color: Canvas;
+	color: CanvasText;
+
+	font-family: system-ui, sans-serif;
+	font-size: 1.25rem;
+	line-height: 1.5;
+}
+
+.inner {
+	--inner-max-width: 56rem;
+	--inner-gutter: 3rem;
+	--inner-padding-block: 3rem;
+
+	inline-size: min(100% - var(--inner-gutter), var(--inner-max-width));
+	margin-inline: auto;
+	padding-block: var(--inner-padding-block);
+}
+
+.flow > * + * {
+	--flow-size: 1rem;
+
+	margin-block-start: var(--flow-size);
+}
+
+/* Utility Classes */
+.grid {
+	display: grid;
+}
+
+.flex {
+	display: flex;
+}
+
+.space-between {
+	justify-content: space-between;
+}
+
+.align-items-center {
+	align-items: center;
+}
+
+.gap-1 {
+	gap: 1rem;
+}
+
+.line-through {
+	text-decoration: line-through;
+}
+
+.opacity-60 {
+	opacity: 0.6;
+}
+
+.cursor-pointer {
+	cursor: pointer;
+}
+
+/* Components */
+.testimonials {
+	button {
+    block-size: 3rem;
+		inline-size: 3rem;
+
+		padding: 0;
+
+		background: var(--button-bg);
+		color: var(--peach-400);
+
+		border: 1px solid var(--peach-400);
+		border-radius: 50%;
+		
+    box-shadow: var(--box-shadow-soft);
+
+		&:hover {
+			background: var(--button-bg-hover);
+			box-shadow: 0 6px 12px rgba(0, 0, 0, 0.12);
+		}
+	}
+
+	.card {
+		display: grid;
+		gap: var(--size-1-5);
+
+		margin-block-end: 1rem;
+    padding: 3rem;
+
+		background-color: white;
+		color: var(--gray-400);
+    
+    text-wrap: pretty;
+		font-family: var(--default-font);
+    
+    border-radius: 1.25rem;
+		
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08);
+
+    .error {
+      color: var(--red-400);
+    }
+
+		blockquote {
+			color: var(--violet-200);
+
+      font-size: 1.5rem;
+      font-weight: 500;
+      font-style: italic;
+
+			&::before {
+				color: var(--peach-400);
+				opacity: 0.25;
+			}
+		}
+
+		.citation {
+			padding-inline-start: 1.5rem;
+
+			color: var(--gray-600);
+			
+      font-family: var(--default-font);
+			font-size: 1rem;
+			font-weight: 600;
+		}
+	}
+}
